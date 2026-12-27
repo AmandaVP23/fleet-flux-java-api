@@ -1,6 +1,7 @@
 package dev.amanda.route.messaging;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.amanda.route.application.use_cases.CompleteRouteUseCase;
 import dev.amanda.route.application.use_cases.StartRouteUseCase;
 import dev.amanda.route.dto.RouteEvent;
 import dev.amanda.route.dto.RouteEventType;
@@ -22,6 +23,9 @@ public class RouteEventsConsumer {
     @Inject
     StartRouteUseCase startRouteUseCase;
 
+    @Inject
+    CompleteRouteUseCase completeRouteUseCase;
+
     @Incoming("device-events")
     @Blocking
     public CompletionStage<Void> consume(MqttMessage<byte[]> message) {
@@ -30,11 +34,13 @@ public class RouteEventsConsumer {
             long deviceId = Long.parseLong(message.getTopic().split("/")[2]);
             RouteEvent event = objectMapper.readValue(message.getPayload(), RouteEvent.class);
 
-            if (event.eventType() == RouteEventType.ROUTE_STARTED) {
-                startRouteUseCase.execute(event.routeId(), deviceId, event.timestamp());
+            switch (event.eventType()) {
+                case ROUTE_STARTED -> startRouteUseCase.execute(event.routeId(), deviceId, event.timestamp());
+                case ROUTE_COMPLETED -> completeRouteUseCase.execute(event.routeId(), deviceId, event.timestamp());
+                default -> { } // ignore other event types
             }
         } catch (Exception e) {
-            log.warning("Rejected event on %s" + message.getTopic());
+            log.warning("Rejected event on " + message.getTopic());
             log.warning(e.getMessage());
         }
 

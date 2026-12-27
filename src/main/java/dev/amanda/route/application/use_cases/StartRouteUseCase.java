@@ -8,9 +8,11 @@ import dev.amanda.vehicle_device_assignment.domain.VehicleDeviceAssignmentReposi
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.java.Log;
 
 import java.time.Instant;
 
+@Log
 @ApplicationScoped
 @RequiredArgsConstructor
 public class StartRouteUseCase {
@@ -23,7 +25,7 @@ public class StartRouteUseCase {
         Route route = routeRepository.findByIdOrThrow(routeId);
 
         if (timestamp == null) {
-            // todo - log
+            log.warning("Tried to start route without timestamp, routeId: " + routeId);
             return;
         }
 

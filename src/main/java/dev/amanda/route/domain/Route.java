@@ -88,6 +88,14 @@ public class Route extends BaseEntity {
             return;
         }
 
+        if (this.status == RouteStatus.CANCELED) {
+            throw new BaseApiException(ApiError.ROUTE_ALREADY_CANCELLED);
+        }
+
+        if (this.status != RouteStatus.IN_PROGRESS) {
+            throw new BaseApiException(ApiError.ROUTE_NOT_IN_PROGRESS);
+        }
+
         this.completedAt = completedAt;
         this.status = RouteStatus.COMPLETED;
     }
