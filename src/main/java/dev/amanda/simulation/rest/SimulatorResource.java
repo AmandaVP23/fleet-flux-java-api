@@ -57,10 +57,10 @@ public class SimulatorResource {
     }
 
     @GET
-    @Path("/routes/{id}/details")
+    @Path("/routes/{routeId}/details")
     @RolesAllowed("simulator")
     @Produces(MediaType.APPLICATION_JSON)
-    public SimulationRouteDetailsResponseDTO getRouteDetails(@PathParam("id") long id) {
-        return getSimulationRouteDetailsUseCase.execute(id);
+    public SimulationRouteDetailsResponseDTO getRouteDetails(@PathParam("routeId") long routeId) {
+        return getSimulationRouteDetailsUseCase.execute(routeId);
     }
 }

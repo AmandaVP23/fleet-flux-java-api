@@ -53,7 +53,7 @@ public class SimulationFleetRepository {
 
     public Optional<RouteDetailsEntity> getSimulationRouteDetails(long routeId) {
         Optional<RouteDetailsEntity> routeDetails = routeDetailsRepository
-                .find("id = ?1 AND route.status = ?2", routeId, RouteStatus.SCHEDULED)
+                .find("route.id = ?1 AND route.status = ?2", routeId, RouteStatus.SCHEDULED)
                 .firstResultOptional();
 
         return routeDetails;
