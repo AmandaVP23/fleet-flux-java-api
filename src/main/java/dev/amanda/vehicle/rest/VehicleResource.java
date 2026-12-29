@@ -3,11 +3,13 @@ package dev.amanda.vehicle.rest;
 import dev.amanda.infrastructure.oidc.AuthContext;
 import dev.amanda.infrastructure.oidc.AuthContextProvider;
 import dev.amanda.infrastructure.shared.PageResult;
+import dev.amanda.telemetry.dto.VehiclePositionResponseDTO;
 import dev.amanda.user.domain.Roles;
 import dev.amanda.vehicle.applications.filters.VehicleFilter;
 import dev.amanda.vehicle.applications.use_cases.CreateVehicleUseCase;
 import dev.amanda.vehicle.applications.use_cases.EditVehicleUseCase;
 import dev.amanda.vehicle.applications.use_cases.GetVehicleByIdUseCase;
+import dev.amanda.vehicle.applications.use_cases.GetVehicleLatestPositionUseCase;
 import dev.amanda.vehicle.applications.use_cases.ListVehiclesUseCase;
 import dev.amanda.vehicle.dto.CreateVehicleRequestDTO;
 import dev.amanda.vehicle.dto.VehicleResponseDTO;
@@ -36,6 +38,9 @@ public class VehicleResource {
 
     @Inject
     EditVehicleUseCase editVehicleUseCase;
+
+    @Inject
+    GetVehicleLatestPositionUseCase getVehicleLatestPositionUseCase;
 
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
@@ -86,5 +91,14 @@ public class VehicleResource {
     public VehicleResponseDTO edit(@PathParam("id") Long id, @Valid CreateVehicleRequestDTO createVehicleRequestDTO) {
         AuthContext authContext = authProvider.get();
         return editVehicleUseCase.execute(id, createVehicleRequestDTO, authContext);
+    }
+
+    @GET
+    @Path("/{id}/position/latest")
+    @Produces(MediaType.APPLICATION_JSON)
+    @RolesAllowed({ Roles.SUPER_ADMIN, Roles.ORG_ADMIN, Roles.FLEET_MANAGER })
+    public VehiclePositionResponseDTO findVehicleLatestPosition(@PathParam("id") Long id) {
+        AuthContext authContext = authProvider.get();
+        return getVehicleLatestPositionUseCase.execute(id, authContext);
     }
 }

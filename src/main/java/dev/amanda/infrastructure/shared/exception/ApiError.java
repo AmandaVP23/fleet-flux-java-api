@@ -43,7 +43,8 @@ public enum ApiError {
     ROUTE_NOT_IN_PROGRESS(128, "Route is not in progress", 422),
     ROUTE_DETAILS_NOT_FOUND(129, "Route details not found", 404),
     DEVICE_NOT_ALLOWED_TO_START_ROUTE(130, "Device not allowed to start route", 409),
-    DEVICE_NOT_ALLOWED_TO_COMPLETE_ROUTE(131, "Device not allowed to complete route", 409),;
+    DEVICE_NOT_ALLOWED_TO_COMPLETE_ROUTE(131, "Device not allowed to complete route", 409),
+    VEHICLE_POSITION_NOT_FOUND(132, "Vehicle has no position yet", 404),;
 
     private final int errorCode;
     private final String message;
