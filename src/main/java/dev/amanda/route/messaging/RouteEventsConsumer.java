@@ -40,7 +40,7 @@ public class RouteEventsConsumer {
                 default -> { } // ignore other event types
             }
         } catch (Exception e) {
-            log.warning("Rejected event on " + message.getTopic());
+            log.warning("Rejected device event on " + message.getTopic());
             log.warning(e.getMessage());
         }
 

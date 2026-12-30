@@ -22,7 +22,7 @@ public class RestoreSoftDeletedOrganizationUseCase {
 
     @Transactional
     public void execute(long id) {
-        Organization organization = organizationRepository.findActiveByIdOrThrow(id);
+        Organization organization = organizationRepository.findByIdOrThrow(id);
 
         if (organization.getDeletedAt() == null) {
             throw new BaseApiException(ApiError.ORGANIZATION_NOT_INACTIVE, "Organization is not deleted");

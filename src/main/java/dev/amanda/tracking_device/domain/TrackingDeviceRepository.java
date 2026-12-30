@@ -2,6 +2,7 @@ package dev.amanda.tracking_device.domain;
 
 import dev.amanda.infrastructure.shared.exception.ApiError;
 import dev.amanda.infrastructure.shared.exception.BaseApiException;
+import io.quarkus.hibernate.orm.panache.PanacheQuery;
 import io.quarkus.hibernate.orm.panache.PanacheRepository;
 import io.quarkus.panache.common.Page;
 import io.quarkus.panache.common.Sort;
@@ -17,14 +18,20 @@ public class TrackingDeviceRepository implements PanacheRepository<TrackingDevic
         return find("imei = ?1 AND organization.id = ?2", imei, organizationId).firstResultOptional();
     }
 
-    public List<TrackingDevice> findPaginated(int page, int size, Sort sort, long organizationId) {
-        return find("organization.id = ?1", sort, organizationId)
+    public List<TrackingDevice> findPaginated(int page, int size, Sort sort, Long organizationId) {
+        PanacheQuery<TrackingDevice> query = organizationId == null
+                ? findAll(sort)
+                : find("organization.id = ?1", sort, organizationId);
+
+        return query
                 .page(Page.of(page, size))
                 .list();
     }
 
-    public long count(long organizationId) {
-        return count("organization.id = ?1", organizationId);
+    public long count(Long organizationId) {
+        return organizationId == null
+                ? count()
+                : count("organization.id = ?1", organizationId);
     }
 
     public TrackingDevice findByIdInOrganizationOrThrow(long id, long organizationId) {

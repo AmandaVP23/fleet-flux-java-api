@@ -32,6 +32,10 @@ public class UserRepository implements PanacheRepository<User> {
                 .list();
     }
 
+    public long countActiveByRole(long organizationId, Role role) {
+        return count("organization.id = ?1 and role = ?2 and deletedAt is null", organizationId, role);
+    }
+
     public long count(UserFilter filter) {
         Filter f = buildFilter(filter);
 

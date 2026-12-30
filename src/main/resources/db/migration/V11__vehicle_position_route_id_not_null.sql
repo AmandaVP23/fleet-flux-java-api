@@ -1,0 +1,1 @@
+ALTER TABLE vehicle_position ALTER COLUMN route_id SET NOT NULL;
