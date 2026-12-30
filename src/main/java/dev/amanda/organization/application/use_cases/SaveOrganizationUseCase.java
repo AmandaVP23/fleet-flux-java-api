@@ -33,7 +33,7 @@ public class SaveOrganizationUseCase {
         user.setOrganization(organization);
         user.setFirstName(dto.adminFirstName);
         user.setLastName(dto.adminLastName);
-        user.setRole(Role.SUPER_ADMIN);
+        user.setRole(Role.ORG_ADMIN);
 
         organizationRepository.persist(organization);
         userRepository.persist(user);

@@ -7,10 +7,7 @@ import io.quarkus.panache.common.Page;
 import io.quarkus.panache.common.Sort;
 import jakarta.enterprise.context.ApplicationScoped;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @ApplicationScoped
 public class RouteRepository implements PanacheRepository<Route> {
@@ -18,6 +15,14 @@ public class RouteRepository implements PanacheRepository<Route> {
     public Route findByIdOrThrow(long id) {
         return findByIdOptional(id)
                 .orElseThrow(RouteNotFoundException::new);
+    }
+
+    public Optional<Route> findByIdAndOrgUnit(long id, long orgUnitId) {
+        return find("id = ?1 and vehicle.organization.id = ?2", id, orgUnitId).firstResultOptional();
+    }
+
+    public Route findByIdAndOrgUnitOrThrow(long id, long orgUnitId) {
+        return findByIdAndOrgUnit(id, orgUnitId).orElseThrow(RouteNotFoundException::new);
     }
 
     public List<Route> listPaginated(RouteFilter filter, int page, int size, Sort sort) {
