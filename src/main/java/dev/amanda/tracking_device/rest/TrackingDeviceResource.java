@@ -16,6 +16,7 @@ import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 
 @Path("/tracking-devices")
 @Authenticated()
@@ -45,16 +46,19 @@ public class TrackingDeviceResource {
 
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    @RolesAllowed({ Roles.ORG_ADMIN, Roles.FLEET_MANAGER })
+    @RolesAllowed({ Roles.SUPER_ADMIN, Roles.ORG_ADMIN, Roles.FLEET_MANAGER })
     public PageResult<TrackingDeviceResponseDTO> listTrackingDevices(
             @QueryParam("page") int page,
             @QueryParam("size") @DefaultValue("20") int size,
             @QueryParam("sortBy") @DefaultValue("createdAt") String sortBy,
-            @QueryParam("direction") @DefaultValue("asc") String direction
+            @QueryParam("direction") @DefaultValue("asc") String direction,
+            @QueryParam("organizationId") @Parameter(
+                    description = "Can only be used by SUPER ADMIN"
+            ) Long organizationId
     ) {
         AuthContext authContext = authContextProvider.get();
 
-        return listTrackingDevicesUseCase.execute(page, size, sortBy, direction, authContext.getOrganizationId());
+        return listTrackingDevicesUseCase.execute(page, size, sortBy, direction, organizationId, authContext);
     }
 
     @PATCH
