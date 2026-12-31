@@ -32,5 +32,6 @@ public record CreateVehicleRequestDTO(
         Instant insuranceExpiryDate,
         Instant inspectionDueDate,
         VehicleOwnershipType ownershipType,
-        @NotNull() VehicleStatus status
+        @NotNull() VehicleStatus status,
+        String photoKey
 ) implements HasOrganizationId {}

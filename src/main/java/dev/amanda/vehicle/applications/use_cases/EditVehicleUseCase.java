@@ -2,6 +2,8 @@ package dev.amanda.vehicle.applications.use_cases;
 
 import dev.amanda.infrastructure.oidc.AuthContext;
 import dev.amanda.simulation.domain.SimulationConfigChanged;
+import dev.amanda.storage.application.StoredFileService;
+import dev.amanda.storage.domain.FilePurpose;
 import dev.amanda.vehicle.applications.mappers.VehicleMapper;
 import dev.amanda.vehicle.applications.mappers.VehicleResponseAssembler;
 import dev.amanda.vehicle.domain.Vehicle;
@@ -25,6 +27,7 @@ public class EditVehicleUseCase {
     private final VehicleMapper vehicleMapper;
     private final VehicleResponseAssembler vehicleResponseAssembler;
     private final Event<SimulationConfigChanged> events;
+    private final StoredFileService storedFileService;
 
     @Transactional
     public VehicleResponseDTO execute(Long id, CreateVehicleRequestDTO createVehicleRequestDTO, AuthContext authContext) {
@@ -34,8 +37,15 @@ public class EditVehicleUseCase {
 
         VehicleStatus previousStatus = vehicle.getStatus();
         VehicleType previousType = vehicle.getType();
+        String previousPhotoKey = vehicle.getPhotoKey();
 
         vehicleMapper.updateVehicleFromDto(createVehicleRequestDTO, vehicle);
+
+        storedFileService.replace(
+                previousPhotoKey,
+                vehicle.getPhotoKey(),
+                FilePurpose.VEHICLE_PHOTO,
+                vehicle.getOrganization().getId());
 
         vehicleRepository.persist(vehicle);
 

@@ -4,9 +4,14 @@ import dev.amanda.infrastructure.storage.FileStorage;
 import dev.amanda.storage.domain.FilePurpose;
 import dev.amanda.storage.domain.StoredFile;
 import dev.amanda.storage.domain.StoredFileRepository;
+import dev.amanda.storage.exceptions.StoredFileNotFoundException;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+
+import java.time.Instant;
+import java.util.Objects;
+import java.util.Optional;
 
 @ApplicationScoped
 @RequiredArgsConstructor
@@ -15,19 +20,34 @@ public class StoredFileService {
     private final StoredFileRepository storedFileRepository;
     private final FileStorage fileStorage;
 
+    public Optional<StoredFile> getByObjectKeyAndPurposeInOrganization(String objectKey, FilePurpose purpose, Long organizationId) {
+        return storedFileRepository.getOptionalNonExpiredByObjectKeyAndPurposeInOrganization(objectKey, purpose, organizationId);
+    }
+
+    public StoredFile getNonExpiredByObjectKeyAndPurposeInOrganizationOrThrow(String objectKey, FilePurpose purpose, Long organizationId) {
+        return storedFileRepository.getNonExpiredByObjectKeyAndPurposeInOrganizationOrThrow(objectKey, purpose, organizationId);
+    }
+
     @Transactional
     public void makePermanent(String key, FilePurpose purpose, Long organizationId) {
-        throw new UnsupportedOperationException("TODO");
+        if (storedFileRepository.makePermanent(key, purpose, organizationId) == 0) {
+            throw new StoredFileNotFoundException();
+        }
     }
 
     @Transactional
     public void release(String key) {
-        throw new UnsupportedOperationException("TODO");
+        if (storedFileRepository.expire(key) == 0) {
+            throw new StoredFileNotFoundException();
+        }
     }
 
     @Transactional
     public void replace(String oldKey, String newKey, FilePurpose purpose, Long organizationId) {
-        throw new UnsupportedOperationException("TODO");
+        if (Objects.equals(oldKey, newKey)) return;
+
+        if (newKey != null) makePermanent(newKey, purpose, organizationId);
+        if (oldKey != null) release(oldKey);
     }
 
     @Transactional
