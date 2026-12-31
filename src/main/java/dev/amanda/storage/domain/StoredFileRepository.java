@@ -17,6 +17,12 @@ public class StoredFileRepository implements PanacheRepository<StoredFile> {
                 objectKey, purpose, organizationId, Instant.now());
     }
 
+    public int makePermanentForNewOrganization(String objectKey, FilePurpose purpose, Long organizationId) {
+        return update("expiresAt = null, organizationId = ?1 where objectKey = ?2 and purpose = ?3 " +
+                        "and organizationId is null and expiresAt > ?4",
+                organizationId, objectKey, purpose, Instant.now());
+    }
+
     public Optional<StoredFile> getOptionalNonExpiredByObjectKeyAndPurposeInOrganization(String objectKey, FilePurpose purpose, Long organizationId) {
         return find("where objectKey = ?1 and purpose = ?2 and organizationId = ?3 and expiresAt > ?4", objectKey, purpose, organizationId, Instant.now()).firstResultOptional();
     }

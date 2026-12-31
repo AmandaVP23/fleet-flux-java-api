@@ -5,6 +5,8 @@ import dev.amanda.infrastructure.oidc.KeycloakAdmin;
 import dev.amanda.organization.domain.Organization;
 import dev.amanda.organization.domain.OrganizationRepository;
 import dev.amanda.organization.exceptions.UserSameEmailAlreadyExistsException;
+import dev.amanda.storage.application.StoredFileService;
+import dev.amanda.storage.domain.FilePurpose;
 import dev.amanda.user.application.mappers.UserMapper;
 import dev.amanda.user.domain.User;
 import dev.amanda.user.domain.UserRepository;
@@ -25,6 +27,7 @@ public class CreateUserUseCase {
     private final OrganizationRepository organizationRepository;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final StoredFileService storedFileService;
 
     @Transactional
     public UserResponseDTO execute(CreateUserRequestDTO dto, AuthContext authContext) {
@@ -43,6 +46,10 @@ public class CreateUserUseCase {
 
         Organization organization = organizationRepository.findActiveByIdOrThrow(effectiveOrgId);
 
+        if (dto.avatarKey() != null) {
+            storedFileService.makePermanent(dto.avatarKey(), FilePurpose.USER_AVATAR, effectiveOrgId);
+        }
+
         String userKeycloakId = null;
         try {
             UserRepresentation userRepresentation = keycloakAdmin.createRealmUser(
@@ -57,6 +64,7 @@ public class CreateUserUseCase {
             user.setFirstName(dto.firstName());
             user.setLastName(dto.lastName());
             user.setRole(dto.role().toRole());
+            user.setAvatarKey(dto.avatarKey());
 
             userRepository.persist(user);
 

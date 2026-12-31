@@ -27,4 +27,6 @@ public class CreateOrganizationDTO {
     @Length(min = 3, max = 15)
     @ValidHostname()
     public String hostname;
+
+    public String adminAvatarKey;
 }

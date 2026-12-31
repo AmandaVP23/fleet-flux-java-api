@@ -5,6 +5,8 @@ import dev.amanda.organization.domain.Organization;
 import dev.amanda.organization.domain.OrganizationRepository;
 import dev.amanda.organization.dto.CreateOrganizationDTO;
 import dev.amanda.organization.dto.OrganizationResponseDTO;
+import dev.amanda.storage.application.StoredFileService;
+import dev.amanda.storage.domain.FilePurpose;
 import dev.amanda.user.domain.Role;
 import dev.amanda.user.domain.User;
 import dev.amanda.user.domain.UserRepository;
@@ -19,6 +21,7 @@ public class SaveOrganizationUseCase {
     private final OrganizationRepository organizationRepository;
     private final UserRepository userRepository;
     private final OrganizationMapper organizationMapper;
+    private final StoredFileService storedFileService;
 
     @Transactional
     public OrganizationResponseDTO execute(CreateOrganizationDTO dto, String realm, String userKeycloakId) {
@@ -34,8 +37,15 @@ public class SaveOrganizationUseCase {
         user.setFirstName(dto.adminFirstName);
         user.setLastName(dto.adminLastName);
         user.setRole(Role.ORG_ADMIN);
+        user.setAvatarKey(dto.adminAvatarKey);
 
         organizationRepository.persist(organization);
+
+        if (dto.adminAvatarKey != null) {
+            storedFileService.makePermanentForNewOrganization(
+                    dto.adminAvatarKey, FilePurpose.USER_AVATAR, organization.getId());
+        }
+
         userRepository.persist(user);
 
         return organizationMapper.toDto(organization);

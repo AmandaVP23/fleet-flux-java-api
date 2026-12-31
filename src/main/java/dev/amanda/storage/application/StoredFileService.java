@@ -35,6 +35,14 @@ public class StoredFileService {
         }
     }
 
+    // For files uploaded before their organization existed: assigns it while making them permanent
+    @Transactional
+    public void makePermanentForNewOrganization(String key, FilePurpose purpose, Long organizationId) {
+        if (storedFileRepository.makePermanentForNewOrganization(key, purpose, organizationId) == 0) {
+            throw new StoredFileNotFoundException();
+        }
+    }
+
     @Transactional
     public void release(String key) {
         if (storedFileRepository.expire(key) == 0) {

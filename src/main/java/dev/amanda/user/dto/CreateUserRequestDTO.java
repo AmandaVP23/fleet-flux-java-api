@@ -26,5 +26,7 @@ public record CreateUserRequestDTO (
     Long organizationId,
 
     @NotNull()
-    AssignableRole role
+    AssignableRole role,
+
+    String avatarKey
 ) implements HasOrganizationId {}
