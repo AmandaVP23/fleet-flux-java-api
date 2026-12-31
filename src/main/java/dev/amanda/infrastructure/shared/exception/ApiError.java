@@ -44,7 +44,9 @@ public enum ApiError {
     ROUTE_DETAILS_NOT_FOUND(129, "Route details not found", 404),
     DEVICE_NOT_ALLOWED_TO_START_ROUTE(130, "Device not allowed to start route", 409),
     DEVICE_NOT_ALLOWED_TO_COMPLETE_ROUTE(131, "Device not allowed to complete route", 409),
-    VEHICLE_POSITION_NOT_FOUND(132, "Vehicle has no position yet", 404),;
+    VEHICLE_POSITION_NOT_FOUND(132, "Vehicle has no position yet", 404),
+    STORED_FILE_NOT_FOUND(133, "File not found", 404),
+    ORGANIZATION_ID_REQUIRED_FOR_VEHICLE_PHOTO(134, "organizationId is required to upload a vehicle photo", 400),;
 
     private final int errorCode;
     private final String message;

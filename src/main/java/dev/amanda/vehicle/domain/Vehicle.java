@@ -77,4 +77,7 @@ public class Vehicle extends BaseEntity {
     @Column()
     @Enumerated(EnumType.STRING)
     private VehicleOwnershipType ownershipType;
+
+    @Column()
+    private String photoKey;
 }

@@ -154,7 +154,23 @@ services:
             timeout: 5s
             retries: 5
 
+    storage:
+        image: chrislusf/seaweedfs:latest
+        ports:
+            - "127.0.0.1:${STORAGE_PORT:-8333}:8333"
+            - "127.0.0.1:23646:23646"   # Admin UI
+            - "127.0.0.1:8888:8888"     # Filer UI (browse files)
+            - "127.0.0.1:9333:9333"     # Master UI (cluster status)
+        environment:
+            AWS_ACCESS_KEY_ID: admin
+            AWS_SECRET_ACCESS_KEY: admin # change this
+            S3_BUCKET: fleet-flux
+        volumes:
+            - storage-data:/data
+        restart: unless-stopped
+
 volumes:
     osrm_data:
     postgres_data:
     emqx-data:
+    storage-data:
