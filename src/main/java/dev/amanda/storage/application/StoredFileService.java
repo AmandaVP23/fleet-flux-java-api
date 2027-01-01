@@ -9,7 +9,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
-import java.time.Instant;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -26,6 +26,10 @@ public class StoredFileService {
 
     public StoredFile getNonExpiredByObjectKeyAndPurposeInOrganizationOrThrow(String objectKey, FilePurpose purpose, Long organizationId) {
         return storedFileRepository.getNonExpiredByObjectKeyAndPurposeInOrganizationOrThrow(objectKey, purpose, organizationId);
+    }
+
+    public List<StoredFile> listExpired() {
+        return storedFileRepository.listExpired();
     }
 
     @Transactional
@@ -61,6 +65,11 @@ public class StoredFileService {
     @Transactional
     public void register(StoredFile storedFile) {
         storedFileRepository.persist(storedFile);
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        storedFileRepository.deleteById(id);
     }
 
     public String urlFor(String key) {

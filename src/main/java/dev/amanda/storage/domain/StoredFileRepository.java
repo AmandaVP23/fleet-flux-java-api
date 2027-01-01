@@ -24,11 +24,11 @@ public class StoredFileRepository implements PanacheRepository<StoredFile> {
     }
 
     public Optional<StoredFile> getOptionalNonExpiredByObjectKeyAndPurposeInOrganization(String objectKey, FilePurpose purpose, Long organizationId) {
-        return find("where objectKey = ?1 and purpose = ?2 and organizationId = ?3 and expiresAt > ?4", objectKey, purpose, organizationId, Instant.now()).firstResultOptional();
+        return find("where objectKey = ?1 and purpose = ?2 and organizationId = ?3 and (expiresAt is null or expiresAt > ?4)", objectKey, purpose, organizationId, Instant.now()).firstResultOptional();
     }
 
     public StoredFile getNonExpiredByObjectKeyAndPurposeInOrganizationOrThrow(String objectKey, FilePurpose purpose, Long organizationId) {
-        return find("where objectKey = ?1 and purpose = ?2 and organizationId = ?3 and expiresAt > ?4", objectKey, purpose, organizationId, Instant.now())
+        return find("where objectKey = ?1 and purpose = ?2 and organizationId = ?3 and (expiresAt is null or expiresAt > ?4)", objectKey, purpose, organizationId, Instant.now())
                 .firstResultOptional()
                 .orElseThrow(StoredFileNotFoundException::new);
     }
@@ -38,7 +38,7 @@ public class StoredFileRepository implements PanacheRepository<StoredFile> {
                 Instant.now(), objectKey);
     }
 
-    public List<StoredFile> listExpired(Instant now) {
-        throw new UnsupportedOperationException("TODO");
+    public List<StoredFile> listExpired() {
+        return find("expiresAt <= ?1", Instant.now()).list();
     }
 }
