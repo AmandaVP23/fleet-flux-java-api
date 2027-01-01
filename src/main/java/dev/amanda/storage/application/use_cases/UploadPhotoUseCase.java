@@ -52,9 +52,10 @@ public class UploadPhotoUseCase {
         storedFile.setContentType(contentType);
 
         Instant expiresAt = Instant.now().plus(temporaryTtl);
-        String objectKey = this.newObjectKey(purpose);
+        String id = UUID.randomUUID().toString();
+        String objectKey = purpose.objectKey(id);
         storedFile.setExpiresAt(expiresAt);
-        storedFile.setObjectKey(objectKey);
+        storedFile.setObjectKey(id);
 
         var variants = thumbnailGenerator.generate(file.uploadedFile(), purpose, contentType);
 
@@ -63,15 +64,6 @@ public class UploadPhotoUseCase {
 
         variants.forEach((name, bytes) -> fileStorage.put(objectKey + "_" + name, bytes, contentType));
 
-        return new UploadResponseDTO(objectKey, expiresAt);
-    }
-
-    private String newObjectKey(FilePurpose purpose) {
-        String prefix = switch (purpose) {
-            case VEHICLE_PHOTO -> "vehicle-photos";
-            case USER_AVATAR -> "user-avatars";
-        };
-
-        return prefix + "/" + UUID.randomUUID();
+        return new UploadResponseDTO(id, expiresAt);
     }
 }

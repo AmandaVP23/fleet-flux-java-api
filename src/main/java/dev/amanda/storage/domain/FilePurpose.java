@@ -4,19 +4,26 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public enum FilePurpose {
-    VEHICLE_PHOTO(List.of("thumb", "medium")),
-    USER_AVATAR(List.of("thumb", "medium"));
+    VEHICLE_PHOTO("vehicle-photos", List.of("thumb", "medium")),
+    USER_AVATAR("user-avatars", List.of("thumb", "medium"));
 
+    private final String prefix;
     private final List<String> variants;
 
-    FilePurpose(List<String> variants) {
+    FilePurpose(String prefix, List<String> variants) {
+        this.prefix = prefix;
         this.variants = variants;
     }
 
-    public List<String> objectKeys(String objectKey) {
+    public String objectKey(String id) {
+        return prefix + "/" + id;
+    }
+
+    public List<String> objectKeys(String id) {
+        String key = objectKey(id);
         return Stream.concat(
-                Stream.of(objectKey),
-                variants.stream().map(v -> objectKey + "_" + v)
+                Stream.of(key),
+                variants.stream().map(v -> key + "_" + v)
         ).toList();
     }
 }
